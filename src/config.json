@@ -19,9 +19,13 @@
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
   "CLOCK_PERIOD": 20,
 
-  "//": "Hold slack margin - Increase them in case you are getting hold violations.",
-  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "//": "Hold slack margin - HEAL-130 has ~1,700 direct DFF-to-DFF scan-chain paths",
+  "//": "whose hold slack sits within a few ps of zero. The default 0.1ns/0.05ns repair",
+  "//": "bands sweep ALL of them into hold repair (2,517 buffers, 84.9% utilization,",
+  "//": "DPL-0033). Only 4 paths truly violate post-CTS (WNS -7.7ps), so the repair band",
+  "//": "is tightened to 0.01ns to fix real violations without exploding the area.",
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.01,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.01,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
   "RUN_LINTER": 1,
