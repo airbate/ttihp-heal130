@@ -1,56 +1,58 @@
 # Tiny Tapeout project information
 project:
-  title:        ""      # Project title
-  author:       ""      # Your name
-  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  ""      # One line description of what your project does
-  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
+  title:        "HEAL-130: Self-Healing Zero-SRAM Boolean Streaming Engine"
+  author:       "airbate"
+  discord:      ""
+  description:  "Deterministic 48-cycle 256-bit Boolean engine with hardware fault injection and blind scan-chain self-healing"
+  language:     "Verilog"
+  clock_hz:     50000000
 
   # How many tiles your design occupies? A single tile is about 202x155 uM.
-  tiles: "1x1"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2, 8x2, 3x4, 4x4, 5x4, 6x4 or 8x4
+  tiles: "4x2"
 
   # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_example"
+  top_module:  "tt_um_airbate_heal130"
 
   # List your project's source files here.
   # Source files must be in ./src and you must list each source file separately, one per line.
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
     - "project.v"
+    - "backbone_core.v"
+    - "heal_cortex.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
+  ui[0]: "data_in[0] / scan_bit_in[0]"
+  ui[1]: "data_in[1] / scan_trailer_select (expected_misr ops)"
+  ui[2]: "data_in[2]"
+  ui[3]: "data_in[3]"
+  ui[4]: "data_in[4]"
+  ui[5]: "data_in[5]"
+  ui[6]: "data_in[6]"
+  ui[7]: "data_in[7]"
 
   # Outputs
-  uo[0]: ""
-  uo[1]: ""
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
+  uo[0]: "result_class[0] / hub_probe / bist_misr[0]"
+  uo[1]: "result_class[1] / hub_probe / bist_misr[1]"
+  uo[2]: "result_class[2] / hub_probe / bist_misr[2]"
+  uo[3]: "result_class[3] / hub_probe / bist_misr[3]"
+  uo[4]: "result_conf[0] / hub_probe / bist_misr[4]"
+  uo[5]: "result_conf[1] / hub_probe / bist_misr[5]"
+  uo[6]: "result_conf[2] / hub_probe / bist_misr[6]"
+  uo[7]: "alert_trigger / hub_probe / bist_misr[7]"
 
   # Bidirectional pins
-  uio[0]: ""
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  uio[0]: "mode[0] (input)"
+  uio[1]: "mode[1] (input)"
+  uio[2]: "go / scan_op[0] (input)"
+  uio[3]: "aux / scan_op[1] / probe-hold (input)"
+  uio[4]: "scan_readback_bit (output)"
+  uio[5]: "done (output)"
+  uio[6]: "busy (output)"
+  uio[7]: "bist_pass (output)"
 
 # Do not change!
 yaml_version: 6

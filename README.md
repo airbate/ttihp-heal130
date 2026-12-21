@@ -1,42 +1,29 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# HEAL-130: Self-Healing Zero-SRAM Boolean Streaming Engine
 
-- [Read the documentation for project](docs/info.md)
+Tiny Tapeout `TTIHP27a` (`4x2` tiles, IHP SG13G2 130 nm, 50 MHz, 24 pins) submission by **airbate**.
 
-## What is Tiny Tapeout?
+- [Project datasheet](docs/info.md)
+- [3D GDSII viewer](https://airbate.github.io/ttihp-heal130/) (deployed by the `gds` workflow)
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+## What it is
 
-To learn more and get started, visit https://tinytapeout.com.
+A cycle-deterministic 32-byte (256-bit) streaming Boolean engine — zero SRAM, zero multipliers, zero ISA — with:
 
-## Set up your Verilog project
+- a hardwired observable-cone-pruned butterfly backbone (1,028 gates) feeding 160 feature hubs,
+- a 640-synapse ternary cortex folded over 16 cycles into 8 signed 8-bit saturating counters + combinational argmax (48 cycles = 0.96 us per 32-byte frame @ 50 MHz),
+- 128 on-chip stuck-at/invert fault-injection hooks (0–25% hook rate),
+- a 1,280-bit edge-triggered DFF scan chain (zero latches) that can be rewritten to heal the damaged chip,
+- 16-bit LFSR/MISR BIST with a programmable expected-MISR trailer,
+- a 20-cycle 160-bit hub-probe readout for blind black-box post-silicon healing.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+Every sequential element is gated by `ena`, and configuration/fault operations are accepted only in the idle state.
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+## Verification
 
-## Enable GitHub actions to build the results page
+`test/test.py` (cocotb 2.1.0, top-level pins only) runs on both RTL and the post-route gate-level netlist: factory BIST (`0x3AD2`), scan-chain loopback, 4 golden streaming frames + hub probes, hostile `ena=0`/mode-glitch stress, and fault-inject → blind-heal → BIST-restore.
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+```sh
+cd test && pip install -r requirements.txt && make
+```
