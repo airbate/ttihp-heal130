@@ -11,13 +11,24 @@
 
   "//": "Here are some of the variables you may want to change:",
 
-  "//": "PL_TARGET_DENSITY_PCT - You can increase this if Global Placement fails with error GPL-0302.",
-  "//": "Users have reported that values up to 80 worked well for them.",
-  "PL_TARGET_DENSITY_PCT": 60,
+  "//": "PL_TARGET_DENSITY_PCT - HEAL-130's real utilization is ~69% pre-repair and ~78%",
+  "//": "after the (physically required) ~2,000 fast-corner hold buffers on the ~1,600",
+  "//": "direct DFF-to-DFF scan-chain wires. A target below the actual utilization gives",
+  "//": "global placement an infeasible, uneven target; 75% matches reality so the",
+  "//": "post-repair legalization starts from an even distribution.",
+  "PL_TARGET_DENSITY_PCT": 75,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
   "CLOCK_PERIOD": 20,
+
+  "//": "SYNTH_STRATEGY / driving cells - setup timing has enormous margin (WNS +6.5ns,",
+  "//": "r2r +11.75ns at 20ns period), so the netlist is synthesized for AREA and driven",
+  "//": "with the smallest buffers to leave room for the required hold-repair buffers",
+  "//": "(see the hold margin note below).",
+  "SYNTH_STRATEGY": "AREA 2",
+  "SYNTH_DRIVING_CELL": "sg13cmos5l_buf_2/X",
+  "SYNTH_CLK_DRIVING_CELL": "sg13cmos5l_buf_2/X",
 
   "//": "Hold slack margin - HEAL-130 has ~1,700 direct DFF-to-DFF scan-chain paths",
   "//": "whose hold slack sits within a few ps of zero. The default 0.1ns/0.05ns repair",
