@@ -14,9 +14,9 @@
   "//": "PL_TARGET_DENSITY_PCT - HEAL-130's real utilization is ~69% pre-repair and ~78%",
   "//": "after the (physically required) ~2,000 fast-corner hold buffers on the ~1,600",
   "//": "direct DFF-to-DFF scan-chain wires. A target below the actual utilization gives",
-  "//": "global placement an infeasible, uneven target; 75% matches reality so the",
-  "//": "post-repair legalization starts from an even distribution.",
-  "PL_TARGET_DENSITY_PCT": 75,
+  "//": "global placement an infeasible, uneven target; 80% matches reality so the",
+  "//": "post-repair legalization starts from an even distribution (shadow variant D).",
+  "PL_TARGET_DENSITY_PCT": 80,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
@@ -38,6 +38,7 @@
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.025,
   "RUN_POST_GRT_RESIZER_TIMING": 1,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.025,
+  "RUN_POST_GRT_DESIGN_REPAIR": 1,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
   "RUN_LINTER": 1,
