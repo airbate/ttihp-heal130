@@ -5,7 +5,7 @@ project:
   discord:      ""
   description:  "Deterministic 48-cycle 256-bit Boolean engine with hardware fault injection and blind scan-chain self-healing"
   language:     "Verilog"
-  clock_hz:     50000000
+  clock_hz:     40000000
 
   # How many tiles your design occupies? A single tile is about 202x155 uM.
   tiles: "4x2"
