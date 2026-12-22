@@ -35,8 +35,9 @@
   "//": "bands sweep ALL of them into hold repair (2,517 buffers, 84.9% utilization,",
   "//": "DPL-0033). Only 4 paths truly violate post-CTS (WNS -7.7ps), so the repair band",
   "//": "is tightened to 0.01ns to fix real violations without exploding the area.",
-  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.01,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.01,
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.025,
+  "RUN_POST_GRT_RESIZER_TIMING": 1,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.025,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
   "RUN_LINTER": 1,
