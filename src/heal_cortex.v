@@ -230,38 +230,58 @@ module heal_sat_step (
 endmodule
 
 // ---- combinational argmax: uo_result = {alert, conf[2:0], class[3:0]} ----
+// 3-stage binary tournament top-2 tree (log2(8) = 3 stages); strict '>'
+// preserves the sequential loop's smaller-index-wins-tie bit-exactly.
 module heal_argmax (
     input  wire [63:0] cnt_in,
     output wire [7:0]  result
 );
-    reg signed [7:0] best_v, second_v;
-    reg signed [8:0] margin;
-    reg [3:0] best_c;
-    reg [2:0] conf;
-    reg alert;
-    reg [7:0] result_r;
-    reg signed [7:0] cv;
-    integer i;
-    always @* begin
-        best_v = $signed(cnt_in[7:0]);
-        second_v = -8'sd128;
-        best_c = 4'd0;
-        for (i = 1; i < 8; i = i + 1) begin
-            cv = $signed(cnt_in[8 * i + 7 -: 8]);
-            if (cv > best_v) begin
-                second_v = best_v;
-                best_v = cv;
-                best_c = i[3:0];
-            end else if (cv > second_v) begin
-                second_v = cv;
-            end
-        end
-        margin = $signed({best_v[7], best_v}) - $signed({second_v[7], second_v});
-        conf = (margin >= 9'sd7) ? 3'd7 : margin[2:0];
-        alert = (margin >= 9'sd4);
-        result_r = {alert, conf, best_c};
-    end
-    assign result = result_r;
+    wire signed [7:0] a1_0 = $signed(cnt_in[7:0]);
+    wire signed [7:0] b1_0 = $signed(cnt_in[15:8]);
+    wire r1_0 = (b1_0 > a1_0);
+    wire signed [7:0] m1_0 = r1_0 ? b1_0 : a1_0;
+    wire signed [7:0] s1_0 = r1_0 ? a1_0 : b1_0;
+    wire [3:0] i1_0 = r1_0 ? 4'd1 : 4'd0;
+    wire signed [7:0] a1_1 = $signed(cnt_in[23:16]);
+    wire signed [7:0] b1_1 = $signed(cnt_in[31:24]);
+    wire r1_1 = (b1_1 > a1_1);
+    wire signed [7:0] m1_1 = r1_1 ? b1_1 : a1_1;
+    wire signed [7:0] s1_1 = r1_1 ? a1_1 : b1_1;
+    wire [3:0] i1_1 = r1_1 ? 4'd3 : 4'd2;
+    wire signed [7:0] a1_2 = $signed(cnt_in[39:32]);
+    wire signed [7:0] b1_2 = $signed(cnt_in[47:40]);
+    wire r1_2 = (b1_2 > a1_2);
+    wire signed [7:0] m1_2 = r1_2 ? b1_2 : a1_2;
+    wire signed [7:0] s1_2 = r1_2 ? a1_2 : b1_2;
+    wire [3:0] i1_2 = r1_2 ? 4'd5 : 4'd4;
+    wire signed [7:0] a1_3 = $signed(cnt_in[55:48]);
+    wire signed [7:0] b1_3 = $signed(cnt_in[63:56]);
+    wire r1_3 = (b1_3 > a1_3);
+    wire signed [7:0] m1_3 = r1_3 ? b1_3 : a1_3;
+    wire signed [7:0] s1_3 = r1_3 ? a1_3 : b1_3;
+    wire [3:0] i1_3 = r1_3 ? 4'd7 : 4'd6;
+    wire r2_0 = (m1_1 > m1_0);
+    wire signed [7:0] m2_0 = r2_0 ? m1_1 : m1_0;
+    wire [3:0] i2_0 = r2_0 ? i1_1 : i1_0;
+    wire signed [7:0] ws2_0 = r2_0 ? s1_1 : s1_0;
+    wire signed [7:0] lm2_0 = r2_0 ? m1_0 : m1_1;
+    wire signed [7:0] s2_0 = (lm2_0 > ws2_0) ? lm2_0 : ws2_0;
+    wire r2_1 = (m1_3 > m1_2);
+    wire signed [7:0] m2_1 = r2_1 ? m1_3 : m1_2;
+    wire [3:0] i2_1 = r2_1 ? i1_3 : i1_2;
+    wire signed [7:0] ws2_1 = r2_1 ? s1_3 : s1_2;
+    wire signed [7:0] lm2_1 = r2_1 ? m1_2 : m1_3;
+    wire signed [7:0] s2_1 = (lm2_1 > ws2_1) ? lm2_1 : ws2_1;
+    wire r3 = (m2_1 > m2_0);
+    wire signed [7:0] best_v = r3 ? m2_1 : m2_0;
+    wire [3:0] best_c = r3 ? i2_1 : i2_0;
+    wire signed [7:0] ws3 = r3 ? s2_1 : s2_0;
+    wire signed [7:0] lm3 = r3 ? m2_0 : m2_1;
+    wire signed [7:0] second_v = (lm3 > ws3) ? lm3 : ws3;
+    wire signed [8:0] margin = $signed({best_v[7], best_v}) - $signed({second_v[7], second_v});
+    wire [2:0] conf = (margin >= 9'sd7) ? 3'd7 : margin[2:0];
+    wire alert = (margin >= 9'sd4);
+    assign result = {alert, conf, best_c};
 endmodule
 
 module heal_cortex (

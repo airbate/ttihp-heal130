@@ -1,28 +1,34 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg)
 
-# HEAL-130: Self-Healing Zero-SRAM Boolean Streaming Engine
+# HEAL-130: Fault-Tolerant Zero-SRAM Boolean Stream Engine
 
-Tiny Tapeout `TTIHP27a` (`4x2` tiles, IHP SG13G2 130 nm, 50 MHz, 24 pins) submission by **airbate**.
+Tiny Tapeout `TTIHP27a` (`4x2` tiles, IHP SG13G2 130 nm, 40 MHz worst-corner signoff, 24 pins) submission by **airbate**.
 
 - [Project datasheet](docs/info.md)
 - [3D GDSII viewer](https://airbate.github.io/ttihp-heal130/) (deployed by the `gds` workflow)
 
 ## What it is
 
-A cycle-deterministic 32-byte (256-bit) streaming Boolean engine — zero SRAM, zero multipliers, zero ISA — with:
+A cycle-deterministic 32-byte (256-bit) Boolean predicate streaming engine — zero SRAM, zero multipliers, zero ISA — built as a **DFT & post-silicon dependability test chip**:
 
 - a hardwired observable-cone-pruned butterfly backbone (1,028 gates) feeding 160 feature hubs,
-- a 640-synapse ternary cortex folded over 16 cycles into 8 signed 8-bit saturating counters + combinational argmax (48 cycles = 0.96 us per 32-byte frame @ 50 MHz),
-- 128 on-chip stuck-at/invert fault-injection hooks (0–25% hook rate),
-- a 1,280-bit edge-triggered DFF scan chain (zero latches) that can be rewritten to heal the damaged chip,
-- 16-bit LFSR/MISR BIST with a programmable expected-MISR trailer,
-- a 20-cycle 160-bit hub-probe readout for blind black-box post-silicon healing.
+- a 640-synapse ternary readout folded over 16 cycles into 8 signed 8-bit saturating counters + a 3-stage binary tournament argmax (48 cycles = 1.20 us per 32-byte frame @ 40 MHz = 213.3 Mbps),
+- 128 on-chip stuck-at/invert fault hooks (0–25% hook rate),
+- a 1,280-bit edge-triggered DFF scan chain (zero latches) that can be rewritten to retrain the readout around damaged gates,
+- a 16-bit LFSR/MISR self-read BIST with a programmable `expected_misr` trailer (factory signature `0x3AD2 -> 0x133F -> 0xB8E5` across the factory, retrained and BIST-restored states),
+- a 20-cycle 160-bit hub-probe readout for black-box post-silicon characterization.
 
 Every sequential element is gated by `ena`, and configuration/fault operations are accepted only in the idle state.
 
+## Timing & area signoff
+
+- **Worst-corner signoff clock**: 40 MHz (`nom_slow_1p08V_125C`), 48 cycles = 1.20 us per frame (213.3 Mbps).
+- **Reg-to-reg Fmax**: 81.8 MHz typical (`1.20V/25C`), 52.0 MHz slow corner (`1.08V/125C`).
+- **Zero-SRAM DFF + Hold-Buffer Wall**: 1,767 DFFs (`86,563 um^2`) plus ~2,415 fast-corner scan-chain hold buffers inside `205.6k um^2` = 79.1% of the `4x2` core. Scan reload is 1,312 cycles vs 48-cycle inference, a 27.3x reconfig ratio — disclosed as the honest cost of zero-SRAM reconfigurability.
+
 ## Verification
 
-`test/test.py` (cocotb 2.1.0, top-level pins only) runs on both RTL and the post-route gate-level netlist: factory BIST (`0x3AD2`), scan-chain loopback, 4 golden streaming frames + hub probes, hostile `ena=0`/mode-glitch stress, and fault-inject → blind-heal → BIST-restore.
+`test/test.py` (cocotb 2.1.0, top-level pins only) runs on both RTL and the post-route gate-level netlist: factory BIST (`0x3AD2`), scan-chain loopback, 4 golden streaming frames + hub probes, hostile `ena=0`/mode-glitch stress, and fault-inject -> retrain -> BIST-restore. RTL is proven bit-exact against the Python Boolean model with Yosys SAT (`equiv_simple`), and clean under `verilator --lint-only -Wall`.
 
 ```sh
 cd test && pip install -r requirements.txt && make

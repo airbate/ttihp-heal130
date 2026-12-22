@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        "HEAL-130: Self-Healing Zero-SRAM Boolean Streaming Engine"
+  title:        "HEAL-130: Fault-Tolerant Zero-SRAM Boolean Stream Engine"
   author:       "airbate"
   discord:      ""
-  description:  "Deterministic 48-cycle 256-bit Boolean engine with hardware fault injection and blind scan-chain self-healing"
+  description:  "48-cycle 256-bit Boolean predicate engine with 128 fault hooks, self-read BIST, and scan-retrainable readout"
   language:     "Verilog"
   clock_hz:     40000000
 
